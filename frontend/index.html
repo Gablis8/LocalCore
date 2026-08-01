@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yerel Yapay Zeka Arayüzü - Local AI Client</title>
+    <!-- Google Fonts: Outfit for clean, modern look; JetBrains Mono for code blocks -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- BACKGROUND GRADIENT FX -->
+    <div class="bg-glow bg-glow-blue"></div>
+    <div class="bg-glow bg-glow-purple"></div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app" class="app-container">
+
+        <!-- ======================================= -->
+        <!-- SCREEN 1: SMART INSTALLER / CHECKER      -->
+        <!-- ======================================= -->
+        <div id="installer-screen" class="screen active">
+            <div class="installer-card glass">
+                <div class="installer-header">
+                    <div class="logo-container">
+                        <i class="fa-solid fa-brain-circuit neon-text-blue"></i>
+                    </div>
+                    <h1>Yerel Yapay Zeka Arayüzü</h1>
+                    <p class="subtitle">Gizlilik odaklı, %100 çevrimdışı, akıllı masaüstü istemcisi</p>
+                </div>
+
+                <!-- Hardware Detection Loader -->
+                <div id="detection-loader" class="loader-container">
+                    <div class="spinner"></div>
+                    <p>Sistem donanımı ve Ollama servisi analiz ediliyor...</p>
+                </div>
+
+                <!-- Setup Configuration Details -->
+                <div id="setup-panel" class="setup-panel hidden">
+                    <div class="hardware-info-badge glass">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>Sistem Belleği: <strong id="detected-ram">0 GB</strong>. Önerilen Donanım Profili: <strong id="hardware-level" class="neon-text-purple">-</strong></span>
+                    </div>
+
+                    <h3>Yapay Zeka Modeli Seçin</h3>
+                    <p class="section-desc">Donanımınıza göre optimize edilmiş bir model seçin. İndirmeler Ollama resmi altyapısından yapılacaktır.</p>
+                    
+                    <!-- Models Grid -->
+                    <div id="models-grid" class="models-grid">
+                        <!-- Dynamic Injection from JS -->
+                    </div>
+
+                    <!-- Additional Components -->
+                    <div class="options-container">
+                        <h3>Ekstra Özellikler</h3>
+                        
+                        <!-- LLaVA Checkbox -->
+                        <label class="checkbox-card glass">
+                            <input type="checkbox" id="install-llava" name="install_llava">
+                            <span class="custom-checkbox"></span>
+                            <div class="checkbox-text">
+                                <span class="title">Görsel Analiz Yeteneği (LLaVA-7B) <span class="badge size">~4.7 GB</span></span>
+                                <span class="desc">Görselleri sürükleyip bırakarak analiz etmek, üzerlerinde soru sormak için gereklidir.</span>
+                            </div>
+                        </label>
+
+                        <!-- Premium TTS Checkbox -->
+                        <label class="checkbox-card glass">
+                            <input type="checkbox" id="install-tts" name="install_tts" checked>
+                            <span class="custom-checkbox"></span>
+                            <div class="checkbox-text">
+                                <span class="title">Premium Gerçekçi Ses Paketi (Kokoro-82M) <span class="badge size">~100 MB</span></span>
+                                <span class="desc">Robotik sesler yerine, kulağa tamamen doğal gelen bir insan sesiyle çevrimdışı ses sentezi.</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <button id="btn-start-install" class="btn btn-primary btn-glow">
+                        <i class="fa-solid fa-download"></i> Kuruluma Başla
+                    </button>
+                </div>
+
+                <!-- Installing / Downloading Screen -->
+                <div id="installing-progress-panel" class="progress-panel hidden">
+                    <h3 id="progress-title">Kurulum Yapılıyor...</h3>
+                    <p id="progress-status-text" class="status-msg">Ollama kuruluyor ve ayarlanıyor...</p>
+                    
+                    <div class="progress-bar-container">
+                        <div id="main-progress-bar" class="progress-bar-fill" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="progress-sub-details">
+                        <span id="progress-percent">0%</span>
+                        <span class="lock-indicator"><i class="fa-solid fa-shield-halved neon-text-blue"></i> Güvenli & Yerel İndirme</span>
+                    </div>
+
+                    <div class="installer-notes glass">
+                        <i class="fa-solid fa-info-circle neon-text-purple"></i>
+                        <span>Bu işlem internet hızınıza bağlı olarak birkaç dakika sürebilir. Kurulum arka planda tamamlanacak, antivirüs yazılımlarınızı tetiklemeyecektir.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================================= -->
+        <!-- SCREEN 2: MAIN CHAT INTERFACE            -->
+        <!-- ======================================= -->
+        <div id="chat-screen" class="screen">
+            
+            <!-- LEFT SIDEBAR -->
+            <aside id="sidebar" class="sidebar glass">
+                <div class="sidebar-header">
+                    <div class="logo">
+                        <i class="fa-solid fa-brain-circuit neon-text-blue"></i>
+                        <span>Yerel AI</span>
+                    </div>
+                    <button id="btn-close-sidebar" class="icon-btn" title="Kenar çubuğunu gizle">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                </div>
+
+                <button id="btn-new-chat" class="btn btn-secondary new-chat-btn">
+                    <i class="fa-solid fa-plus"></i> Yeni Sohbet
+                </button>
+
+                <!-- Conversations History List -->
+                <div class="conversations-history" id="conversations-list">
+                    <!-- Dynamic chats injected here -->
+                </div>
+
+                <!-- Sidebar Footer Status -->
+                <div class="sidebar-footer glass">
+                    <div class="status-indicator">
+                        <span class="status-dot online"></span>
+                        <span id="ollama-status-text">Ollama: Bağlı</span>
+                    </div>
+                    <div id="active-model-badge" class="model-badge">
+                        <i class="fa-solid fa-cube"></i> <span id="active-model-name">-</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN CHAT CONTAINER -->
+            <main class="chat-container">
+                
+                <!-- CHAT HEADER -->
+                <header class="chat-header glass">
+                    <div class="header-left">
+                        <button id="btn-toggle-sidebar" class="icon-btn sidebar-toggle hidden" title="Menüyü Göster">
+                            <i class="fa-solid fa-bars"></i>
+                        </button>
+                        <div class="header-info">
+                            <h2 id="chat-title">Yeni Sohbet</h2>
+                            <p class="status-sub">Çevrimdışı & Güvenli Mod</p>
+                        </div>
+                    </div>
+
+                    <div class="header-right">
+                        <!-- Model Selection Dropdown -->
+                        <div class="model-select-wrapper glass">
+                            <i class="fa-solid fa-sliders-h"></i>
+                            <select id="chat-model-select">
+                                <!-- Populated dynamically based on installed models -->
+                            </select>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- CHAT MESSAGES AREA -->
+                <section class="chat-messages-wrapper" id="chat-messages-container">
+                    
+                    <!-- Welcome Screen in Chat -->
+                    <div id="chat-welcome" class="chat-welcome">
+                        <div class="welcome-icon">
+                            <i class="fa-solid fa-feather-pointed neon-text-purple"></i>
+                        </div>
+                        <h2>Nasıl Yardımcı Olabilirim?</h2>
+                        <p>Sorularınızı yazabilir, görsel analiz için dosyaları sürükleyip bırakabilir veya sesli sohbeti başlatabilirsiniz.</p>
+                        
+                        <div class="welcome-features">
+                            <div class="feature-card glass">
+                                <i class="fa-solid fa-shield-halved neon-text-blue"></i>
+                                <h3>%100 Yerel</h3>
+                                <p>Tüm işlemler kendi bilgisayarınızda çalışır, verileriniz dışarı çıkmaz.</p>
+                            </div>
+                            <div class="feature-card glass">
+                                <i class="fa-solid fa-microphone-lines neon-text-purple"></i>
+                                <h3>Sesli Asistan</h3>
+                                <p>Doğal Whisper STT ve Kokoro TTS ile akıcı ve çevrimdışı konuşun.</p>
+                            </div>
+                            <div class="feature-card glass">
+                                <i class="fa-solid fa-images neon-text-blue"></i>
+                                <h3>Görsel Analiz</h3>
+                                <p>LLaVA modeliyle resimleri gösterip sorular sorabilirsiniz.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Chat Messages Go Here -->
+                </section>
+
+                <!-- VOICE MODE OVERLAY PANEL (GLOWING ORB) -->
+                <div id="voice-overlay" class="voice-overlay-panel glass hidden">
+                    <div class="voice-overlay-content">
+                        <!-- Glowing Voice Orb -->
+                        <div class="voice-orb-container">
+                            <div class="voice-pulse-ring delay-1"></div>
+                            <div class="voice-pulse-ring delay-2"></div>
+                            <div class="voice-orb">
+                                <i class="fa-solid fa-microphone neon-text-blue"></i>
+                            </div>
+                        </div>
+                        <h2 id="voice-status-title">Sizi Dinliyorum...</h2>
+                        <p id="voice-transcription-preview" class="voice-transcription-preview">Konuşmaya başlayın...</p>
+                        
+                        <button id="btn-stop-voice-overlay" class="btn btn-danger btn-circle" title="Ses modunu kapat">
+                            <i class="fa-solid fa-phone-slash"></i> Kapat
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CHAT INPUT BAR AREA -->
+                <footer class="chat-input-container glass">
+                    <!-- Image Upload Preview Panel -->
+                    <div id="image-preview-panel" class="image-preview-panel hidden">
+                        <div class="preview-wrapper">
+                            <img id="attached-image-view" src="" alt="Yüklenen görsel">
+                            <button id="btn-remove-image" class="remove-btn" title="Görseli kaldır">
+                                <i class="fa-solid fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Input Elements -->
+                    <div class="input-elements-row">
+                        <!-- Attachment trigger -->
+                        <button id="btn-attach" class="input-action-btn" title="Görsel Ekle (Drag-Drop da yapılabilir)">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </button>
+                        <input type="file" id="file-input" accept="image/*" class="hidden">
+
+                        <!-- Main Textarea -->
+                        <textarea id="chat-textarea" placeholder="Mesajınızı yazın veya görseli buraya bırakın..." rows="1"></textarea>
+
+                        <!-- Microphone Selector -->
+                        <div class="mic-select-wrapper glass" id="mic-select-container">
+                            <i class="fa-solid fa-microphone-lines"></i>
+                            <select id="mic-device-select" title="Aktif Mikrofon Seçimi">
+                                <option value="0">Varsayılan Mikrofon</option>
+                            </select>
+                        </div>
+
+                        <!-- Mic voice mode trigger -->
+                        <button id="btn-mic" class="input-action-btn mic-btn" title="Kesintisiz Sesli Sohbet Modu">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+
+                        <!-- Send Button -->
+                        <button id="btn-send" class="input-action-btn send-btn" title="Gönder">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </footer>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="js/app.js"></script>
+</body>
+</html>
